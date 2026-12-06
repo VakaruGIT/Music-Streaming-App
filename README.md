@@ -2,40 +2,53 @@
 
 ![tests](https://github.com/VakaruGIT/Music-Streaming-App/actions/workflows/tests.yml/badge.svg)
 
-A music streaming web app built with Django. Listeners create playlists and play tracks in the browser; artists upload and manage their own music.
+A music streaming web app built with Django. Listeners play tracks in the browser and build playlists; artists upload and manage their own music.
 
 by Andrei-Flavius Văcaru
 
 ## Features
 
-**Accounts**
-- Register as a listener or an artist, log in, log out
-- View and edit your profile
-
-**Music**
-- Play every track in the browser
-- Search by song title, artist or genre
-- Artists upload tracks (`mp3`, `wav`, `ogg`, `flac`, `m4a`) and edit or delete only their own
-
-**Playlists**
-- Create, rename, edit and delete your playlists
-- Add and remove tracks
-- Playlists are private to their owner
+- **Accounts:** register as a listener or an artist, log in and out, edit your profile
+- **Music:** play any track in the browser, search by title, artist or genre
+- **Uploads:** artists upload `mp3`, `wav`, `ogg`, `flac` or `m4a` files and can edit or delete only their own tracks
+- **Playlists:** create, rename and delete playlists, add and remove tracks; playlists are private to their owner
+- **Admin:** Django admin for users, tracks and playlists
 
 ## Tech stack
 
-- Python 3.12, Django 5.2 (LTS)
-- SQLite, Django templates, Bootstrap 4
-- Django test suite (52 tests) running on GitHub Actions
+- Python 3.12, Django 5.2 (LTS), SQLite
+- Django templates with Bootstrap 5
+- Gunicorn and WhiteNoise in a Docker image
+- Django test suite on GitHub Actions, plus a Docker build check
 
-## Run it locally
+## Project structure
+
+```
+config/        settings, root URLs, WSGI/ASGI
+accounts/      custom User model, registration, login, profile, seed_demo command
+music/         tracks: list, search, upload, edit, delete
+playlists/     playlists and their tracks
+common/        shared form styling and test helpers
+templates/     base layout with navbar, per-app templates, partials
+```
+
+## Run with Docker
+
+```bash
+docker compose up --build
+docker compose exec web python manage.py seed_demo   # optional: demo accounts
+```
+
+Open http://localhost:8000. The database and uploaded audio live in the `app-data` volume, so they survive restarts. Copy `.env.example` to `.env` to set your own secret key.
+
+## Run locally
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 python manage.py migrate
-python manage.py seed_demo       # optional: demo accounts below
+python manage.py seed_demo       # optional: demo accounts
 python manage.py runserver
 ```
 
@@ -49,17 +62,20 @@ Open http://127.0.0.1:8000.
 | `user`, `user2` | `userpassword` | listener |
 | `artist`, `artist2` | `artistpassword` | artist |
 
-These are for local development only. Log in as an artist and upload your own audio files to try the player.
+These are for local use only. Log in as an artist and upload your own audio files to try the player.
 
 ## Configuration
 
-Settings come from environment variables:
-
 | Variable | Default | Purpose |
 |---|---|---|
-| `DJANGO_DEBUG` | `True` | Set to `False` outside local development |
-| `DJANGO_SECRET_KEY` | dev-only key | **Required** when `DJANGO_DEBUG` is `False` |
+| `DJANGO_DEBUG` | `True` (`False` in Docker) | Debug mode |
+| `DJANGO_SECRET_KEY` | dev-only key | **Required** when debug is off |
 | `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1` | Comma-separated host names |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | empty | Full origins, e.g. `https://my-app.fly.dev` |
+| `DJANGO_HTTPS` | `False` | Secure cookies, HSTS and HTTPS redirect behind a proxy |
+| `DJANGO_DB_PATH` | `./db.sqlite3` | SQLite file location |
+| `DJANGO_MEDIA_ROOT` | `./media` | Where uploaded audio is stored |
+| `DJANGO_SERVE_MEDIA` | same as debug | Let Django serve uploaded audio (fine for a single-container demo) |
 
 ## Tests
 
@@ -67,4 +83,4 @@ Settings come from environment variables:
 python manage.py test
 ```
 
-The suite covers models, URL routing and views, including access control: anonymous users are redirected to login, users cannot edit or delete other people's tracks or playlists, delete actions require POST, and non-audio uploads are rejected.
+The suite covers registration and login, profile editing, uploads and file validation, search, and access control: anonymous users are redirected to login, artists cannot touch other artists' tracks, playlists are invisible to other users, and every delete action requires POST.

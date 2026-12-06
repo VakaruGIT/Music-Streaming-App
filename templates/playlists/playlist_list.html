@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}My playlists{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+    <h1 class="h3 mb-0">My playlists</h1>
+    <a href="{% url 'playlists:playlist_create' %}" class="btn btn-primary btn-sm">New playlist</a>
+</div>
+<div class="row g-3">
+    {% for playlist in playlists %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100"><div class="card-body d-flex flex-column">
+                <h2 class="h5"><a href="{% url 'playlists:playlist_detail' playlist.id %}" class="text-decoration-none">{{ playlist.name }}</a></h2>
+                <p class="small text-body-secondary mb-2">{{ playlist.tracks.all|length }} track{{ playlist.tracks.all|length|pluralize }}</p>
+                <ul class="small ps-3 mb-3">
+                    {% for track in playlist.tracks.all|slice:":4" %}<li>{{ track.title }} · {{ track.artist.name }}</li>{% endfor %}
+                </ul>
+                <div class="mt-auto d-flex gap-1">
+                    <a href="{% url 'playlists:playlist_detail' playlist.id %}" class="btn btn-outline-primary btn-sm">Open</a>
+                    <a href="{% url 'playlists:playlist_edit' playlist.id %}" class="btn btn-outline-secondary btn-sm">Edit</a>
+                    <form method="post" action="{% url 'playlists:playlist_delete' playlist.id %}">
+                        {% csrf_token %}<button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                    </form>
+                </div>
+            </div></div>
+        </div>
+    {% empty %}
+        <p class="text-body-secondary">You don't have any playlists yet. <a href="{% url 'playlists:playlist_create' %}">Create one</a>.</p>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+    <h1 class="h3 mb-0">{{ user.name }}</h1>
+    <a href="{% url 'accounts:profile_edit' %}" class="btn btn-outline-primary btn-sm">Edit profile</a>
+</div>
+<div class="card mb-4"><div class="card-body">
+    <p class="mb-1"><strong>Username:</strong> {{ user.username }}</p>
+    <p class="mb-1"><strong>Email:</strong> {{ user.email|default:"—" }}</p>
+    <p class="mb-1"><strong>Role:</strong> {% if user.is_artist %}Artist{% else %}Listener{% endif %}</p>
+    <p class="mb-0"><strong>Bio:</strong> {{ user.bio|default:"—" }}</p>
+</div></div>
+{% if user.is_artist %}
+    <h2 class="h5">My tracks</h2>
+    <ul class="list-group">
+        {% for track in tracks %}
+            {% include "partials/track_item.html" %}
+        {% empty %}
+            <li class="list-group-item text-body-secondary">You haven't uploaded anything yet. <a href="{% url 'music:track_upload' %}">Upload a track</a>.</li>
+        {% endfor %}
+    </ul>
+{% endif %}
+{% endblock %}

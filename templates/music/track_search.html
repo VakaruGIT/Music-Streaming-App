@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Search tracks</h1>
+<form method="get" class="row g-2 mb-4">
+    <div class="col-md"><input type="text" name="title" value="{{ query.title }}" class="form-control" placeholder="Title"></div>
+    <div class="col-md"><input type="text" name="artist" value="{{ query.artist }}" class="form-control" placeholder="Artist"></div>
+    <div class="col-md"><input type="text" name="genre" value="{{ query.genre }}" class="form-control" placeholder="Genre"></div>
+    <div class="col-md-auto"><button type="submit" class="btn btn-primary w-100">Search</button></div>
+</form>
+{% if tracks is not None %}
+    <ul class="list-group">
+        {% for track in tracks %}
+            {% include "partials/track_item.html" %}
+        {% empty %}
+            <li class="list-group-item text-body-secondary">No tracks match your search.</li>
+        {% endfor %}
+    </ul>
+{% endif %}
+{% endblock %}

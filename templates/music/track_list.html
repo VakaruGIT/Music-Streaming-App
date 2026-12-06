@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Music{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+    <h1 class="h3 mb-0">All tracks</h1>
+    {% if user.is_artist %}<a href="{% url 'music:track_upload' %}" class="btn btn-primary btn-sm">Upload track</a>{% endif %}
+</div>
+<ul class="list-group">
+    {% for track in tracks %}
+        {% include "partials/track_item.html" %}
+    {% empty %}
+        <li class="list-group-item text-body-secondary">No tracks yet.{% if user.is_artist %} <a href="{% url 'music:track_upload' %}">Upload the first one</a>.{% endif %}</li>
+    {% endfor %}
+</ul>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ playlist.name }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1 class="h3 mb-0">{{ playlist.name }}</h1>
+    <div class="d-flex gap-1">
+        <a href="{% url 'playlists:playlist_edit' playlist.id %}" class="btn btn-outline-secondary btn-sm">Edit</a>
+        <form method="post" action="{% url 'playlists:playlist_delete' playlist.id %}">
+            {% csrf_token %}<button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+        </form>
+    </div>
+</div>
+<ul class="list-group">
+    {% for track in tracks %}
+        {% include "partials/track_item.html" with playlist=playlist %}
+    {% empty %}
+        <li class="list-group-item text-body-secondary">This playlist is empty. <a href="{% url 'playlists:playlist_edit' playlist.id %}">Add tracks</a>.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

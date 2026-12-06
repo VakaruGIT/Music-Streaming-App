@@ -1,0 +1,22 @@
+{# One track row. Optional: playlist (shows a Remove button). #}
+<li class="list-group-item">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div>
+            <div class="fw-semibold">{{ track.title }}</div>
+            <div class="small text-body-secondary">{{ track.artist.name }} · {{ track.genre }}</div>
+        </div>
+        <audio controls preload="none" src="{{ track.audio_file.url }}">Your browser does not support the audio element.</audio>
+        <div class="d-flex gap-1">
+            {% if playlist %}
+                <form method="post" action="{% url 'playlists:playlist_remove_track' playlist.id track.id %}">
+                    {% csrf_token %}<button type="submit" class="btn btn-outline-danger btn-sm">Remove</button>
+                </form>
+            {% elif track.artist == user or user.is_superuser %}
+                <a href="{% url 'music:track_edit' track.id %}" class="btn btn-outline-secondary btn-sm">Edit</a>
+                <form method="post" action="{% url 'music:track_delete' track.id %}">
+                    {% csrf_token %}<button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+</li>
