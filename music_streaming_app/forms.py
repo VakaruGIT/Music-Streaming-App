@@ -8,24 +8,13 @@ class UserRegistrationForm(UserCreationForm):
         model = User
         fields = ("username", "name", "bio", "is_artist")
 
-    def clean(self):
-        cleaned_data = super().clean()
-        password1 = cleaned_data.get("password1")
-        password2 = cleaned_data.get("password2")
-        if password1 != password2:
-            raise forms.ValidationError("Passwords do not match")
-        return cleaned_data
-
     def save(self, commit=True):
         user = super().save(commit=False)
         if commit:
             user.save()
-        if user.is_artist:
-            artist_group, created = Group.objects.get_or_create(name='Artist')
-            user.groups.add(artist_group)
-        else:
-            user_group, created = Group.objects.get_or_create(name='User')
-            user.groups.add(user_group)
+            group_name = "Artist" if user.is_artist else "User"
+            group, _ = Group.objects.get_or_create(name=group_name)
+            user.groups.add(group)
         return user
 
 

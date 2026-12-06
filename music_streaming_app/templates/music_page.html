@@ -6,7 +6,7 @@
             <div class="col-md-6">
                 <h1 class="display-4 text-primary">Music Page</h1>
                 <a href="{% url "home-page" %}" class="btn btn-primary btn-lg mx-2">Home Page</a>
-                <a href="{% url "logout" %}" class="btn btn-danger btn-lg mx-2">Logout</a>
+                <form method="post" action="{% url 'logout' %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-danger btn-lg mx-2">Logout</button></form>
                 <div class="card bg-light">
                     <div class="card-body">
                         {% if user.is_authenticated and user.is_artist %}
@@ -27,7 +27,7 @@
                                     </audio>
                                     {% if song.artist == request.user or request.user.is_superuser %}
                                         <a href="{% url 'music_edit' song.id %}" class="btn btn-secondary btn-sm">Edit</a>
-                                        <a href="{% url 'music_delete' song.id %}" class="btn btn-danger btn-sm">Delete</a>
+                                        <form method="post" action="{% url 'music_delete' song.id %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-danger btn-sm">Delete</button></form>
                                     {% endif %}
                                 </li>
                             {% empty %}
@@ -40,7 +40,7 @@
                                 <li class="list-group-item">
                                     {{ playlist.name }}
                                     <a href="{% url 'playlist_page' playlist.id %}" class="btn btn-secondary btn-sm">View</a>
-                                    <a href="{% url "delete_playlist" playlist.id %}" class="btn btn-danger btn-sm">Delete</a>
+                                    <form method="post" action="{% url 'delete_playlist' playlist.id %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-danger btn-sm">Delete</button></form>
                                 </li>
                             {% empty %}
                                 <li class="list-group-item text-secondary">No playlists found.</li>

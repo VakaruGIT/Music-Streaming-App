@@ -31,5 +31,6 @@ urlpatterns = [
     path("playlists/<int:playlist_id>/", views.playlist_page, name="playlist_page"),
     path("playlists/<int:playlist_id>/delete/", views.delete_playlist, name="delete_playlist"),
     path("playlists/<int:playlist_id>/edit/", views.edit_playlist, name="edit_playlist"),
-    path("add_to_playlist/<int:song_id>/", views.add_to_playlist, name="add_to_playlist"),
+    path("playlists/<int:playlist_id>/add/<int:song_id>/", views.add_to_playlist, name="add_to_playlist"),
+    path("playlists/<int:playlist_id>/remove/<int:song_id>/", views.remove_song_from_playlist, name="remove_song_from_playlist"),
 ]

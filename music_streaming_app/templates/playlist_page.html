@@ -6,7 +6,7 @@
             <div class="col-md-6">
                 <h1 class="display-4 text-primary">Playlist Details</h1>
                 <a href="{% url "home-page" %}" class="btn btn-primary btn-lg mx-2">Home Page</a>
-                <a href="{% url "logout" %}" class="btn btn-danger btn-lg mx-2">Logout</a>
+                <form method="post" action="{% url 'logout' %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-danger btn-lg mx-2">Logout</button></form>
                 <div class="card bg-light shadow">
                     <div class="card-body">
                         <h2 class="card-title text-primary">{{ current_playlist.name }}</h2>
@@ -19,13 +19,14 @@
                                       <source src="{{ track.audio_file.url }}">
                                       Your browser does not support the audio element.
                                     </audio>
+                                    <form method="post" action="{% url 'remove_song_from_playlist' current_playlist.id track.id %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-outline-danger btn-sm">Remove</button></form>
                               </li>
                             {% empty %}
                                 <li>This playlist is empty.</li>
                             {% endfor %}
                         </ul>
                         <a href="{% url "edit_playlist" current_playlist.id %}" class="btn btn-secondary btn-sm">Edit</a>
-                        <a href="{% url "delete_playlist" current_playlist.id %}" class="btn btn-danger btn-sm">Delete</a>
+                        <form method="post" action="{% url 'delete_playlist' current_playlist.id %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-danger btn-sm">Delete</button></form>
                     </div>
                 </div>
             </div>

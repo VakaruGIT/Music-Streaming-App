@@ -7,7 +7,7 @@
                 <h1 class="display-4 text-primary">Edit Playlist</h1>
                 <a href="{% url "playlists_page" %}" class="btn btn-primary btn-lg mx-2">Back to Playlists</a>
                 <a href="{% url "home-page" %}" class="btn btn-primary btn-lg mx-2">Home Page</a>
-                <a href="{% url "logout" %}" class="btn btn-danger btn-lg mx-2">Logout</a>
+                <form method="post" action="{% url 'logout' %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-danger btn-lg mx-2">Logout</button></form>
                 <div class="card bg-light">
                     <div class="card-body">
                         <form method="post">
